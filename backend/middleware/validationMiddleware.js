@@ -11,12 +11,6 @@ const isValidTimeString = (timeStr) => {
   return /^([01]\d|2[0-3]):([0-5]\d)(:([0-5]\d))?$/.test(timeStr);
 };
 
-// Normalize phone number by extracting digits and comparing trailing 10 digits when available
-const normalizePhoneDigits = (phone) => {
-  const digits = String(phone || '').replace(/\D/g, '');
-  return digits.length > 10 ? digits.slice(-10) : digits;
-};
-
 // validate registration form input before hitting the db
 function validateRegistration(req, res, next) {
   const { name, email, phone, password } = req.body;
@@ -173,62 +167,13 @@ function validateChangePassword(req, res, next) {
   next();
 }
 
-// validate forgot-password identity verification payload
-function validateForgotPasswordVerify(req, res, next) {
-  const { email, phone } = req.body;
+// validate forgot-password payload (email + newPassword)
+function validateForgotPassword(req, res, next) {
+  const { email, newPassword } = req.body;
   const errors = [];
 
   if (!email || !isValidEmail(email)) {
     errors.push('A valid registered email address is required.');
-  }
-
-  const digits = normalizePhoneDigits(phone);
-  if (!digits || digits.length < 7) {
-    errors.push('A valid registered phone number is required.');
-  }
-
-  if (errors.length > 0) {
-    return res.status(400).json({
-      success: false,
-      message: errors[0],
-      errors,
-    });
-  }
-
-  next();
-}
-
-// validate forgot-password OTP verification payload
-function validateForgotPasswordOtp(req, res, next) {
-  const { email, otp } = req.body;
-  const errors = [];
-
-  if (!email || !isValidEmail(email)) {
-    errors.push('A valid registered email address is required.');
-  }
-
-  if (!otp || !/^\d{6}$/.test(String(otp).trim())) {
-    errors.push('Please enter the 6-digit verification OTP.');
-  }
-
-  if (errors.length > 0) {
-    return res.status(400).json({
-      success: false,
-      message: errors[0],
-      errors,
-    });
-  }
-
-  next();
-}
-
-// validate forgot-password reset completion payload
-function validateResetPassword(req, res, next) {
-  const { resetToken, newPassword } = req.body;
-  const errors = [];
-
-  if (!resetToken || typeof resetToken !== 'string' || !resetToken.trim()) {
-    errors.push('A valid password reset token is required.');
   }
 
   if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 6) {
@@ -250,13 +195,10 @@ module.exports = {
   isValidEmail,
   isValidDateString,
   isValidTimeString,
-  normalizePhoneDigits,
   validateRegistration,
   validateLogin,
   validateAppointmentBooking,
   validateSchedule,
   validateChangePassword,
-  validateForgotPasswordVerify,
-  validateForgotPasswordOtp,
-  validateResetPassword,
+  validateForgotPassword,
 };

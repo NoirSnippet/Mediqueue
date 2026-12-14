@@ -245,7 +245,12 @@ async function getPatientAppointments(req, res, next) {
     });
   } catch (error) {
     // If DB is offline or unreachable in local/sandbox/test mode, gracefully return 404
-    if (error.code === 'ECONNREFUSED' || error.code === 'EACCES' || error.code === 'ETIMEDOUT' || error.code === 'PROTOCOL_CONNECTION_LOST') {
+    if (
+      error.code === 'ECONNREFUSED' ||
+      error.code === 'EACCES' ||
+      error.code === 'ETIMEDOUT' ||
+      error.code === 'PROTOCOL_CONNECTION_LOST'
+    ) {
       return res.status(404).json({
         success: false,
         message: 'No verified appointment record found with this reference code.',
@@ -327,7 +332,12 @@ async function getDoctorAppointments(req, res, next) {
     });
   } catch (error) {
     // If DB is offline or unreachable in local/sandbox/test mode, gracefully return 404
-    if (error.code === 'ECONNREFUSED' || error.code === 'EACCES' || error.code === 'ETIMEDOUT' || error.code === 'PROTOCOL_CONNECTION_LOST') {
+    if (
+      error.code === 'ECONNREFUSED' ||
+      error.code === 'EACCES' ||
+      error.code === 'ETIMEDOUT' ||
+      error.code === 'PROTOCOL_CONNECTION_LOST'
+    ) {
       return res.status(404).json({
         success: false,
         message: 'No verified appointment record found with this reference code.',
@@ -401,7 +411,12 @@ async function getAppointmentById(req, res, next) {
     });
   } catch (error) {
     // If DB is offline or unreachable in local/sandbox/test mode, gracefully return 404
-    if (error.code === 'ECONNREFUSED' || error.code === 'EACCES' || error.code === 'ETIMEDOUT' || error.code === 'PROTOCOL_CONNECTION_LOST') {
+    if (
+      error.code === 'ECONNREFUSED' ||
+      error.code === 'EACCES' ||
+      error.code === 'ETIMEDOUT' ||
+      error.code === 'PROTOCOL_CONNECTION_LOST'
+    ) {
       return res.status(404).json({
         success: false,
         message: 'No verified appointment record found with this reference code.',
@@ -719,7 +734,12 @@ async function lookupByReference(req, res, next) {
     });
   } catch (error) {
     // If DB is offline or unreachable in local/sandbox/test mode, gracefully return 404
-    if (error.code === 'ECONNREFUSED' || error.code === 'EACCES' || error.code === 'ETIMEDOUT' || error.code === 'PROTOCOL_CONNECTION_LOST') {
+    if (
+      error.code === 'ECONNREFUSED' ||
+      error.code === 'EACCES' ||
+      error.code === 'ETIMEDOUT' ||
+      error.code === 'PROTOCOL_CONNECTION_LOST'
+    ) {
       return res.status(404).json({
         success: false,
         message: 'No verified appointment record found with this reference code.',

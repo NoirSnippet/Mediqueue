@@ -110,29 +110,13 @@ async function runGroupAuth() {
   assert.strictEqual(changePassUnauthRes.statusCode, 401);
   console.log('  PASS: POST /api/auth/change-password requires auth token');
 
-  const forgotVerifyInvalidRes = await simulateRequest({
+  const forgotInvalidRes = await simulateRequest({
     method: 'POST',
-    url: '/api/auth/forgot-password/request-otp',
-    body: { email: 'bad', phone: '12' },
+    url: '/api/auth/forgot-password',
+    body: { email: 'bad', newPassword: '12' },
   });
-  assert.strictEqual(forgotVerifyInvalidRes.statusCode, 400);
-  console.log('  PASS: POST /api/auth/forgot-password/request-otp validates payload');
-
-  const forgotOtpInvalidRes = await simulateRequest({
-    method: 'POST',
-    url: '/api/auth/forgot-password/verify-otp',
-    body: { email: 'user@example.com', otp: '123' },
-  });
-  assert.strictEqual(forgotOtpInvalidRes.statusCode, 400);
-  console.log('  PASS: POST /api/auth/forgot-password/verify-otp rejects malformed OTP');
-
-  const resetBadTokenRes = await simulateRequest({
-    method: 'POST',
-    url: '/api/auth/forgot-password/reset',
-    body: { resetToken: 'not-a-valid-jwt', newPassword: 'NewPassword@2026' },
-  });
-  assert.strictEqual(resetBadTokenRes.statusCode, 400);
-  console.log('  PASS: POST /api/auth/forgot-password/reset rejects invalid reset token');
+  assert.strictEqual(forgotInvalidRes.statusCode, 400);
+  console.log('  PASS: POST /api/auth/forgot-password validates payload');
 }
 
 async function runGroupRBAC() {
