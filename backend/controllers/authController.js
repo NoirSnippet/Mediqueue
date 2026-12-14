@@ -3,6 +3,8 @@ const jwt = require('jsonwebtoken');
 const { pool } = require('../config/db');
 const { JWT_SECRET } = require('../middleware/authMiddleware');
 const { normalizePhoneDigits } = require('../middleware/validationMiddleware');
+const { issueOtp, verifyOtp, clearOtp } = require('../utils/otpManager');
+const { sendPasswordResetOtpEmail } = require('../utils/emailService');
 
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 
@@ -294,15 +296,15 @@ async function changePassword(req, res, next) {
   }
 }
 
-// verify registered email + phone before issuing short-lived reset token
-async function verifyForgotPassword(req, res, next) {
+// step 1: verify registered email + phone, then send a 6-digit OTP to registered email
+async function requestForgotPasswordOtp(req, res, next) {
   try {
     const { email, phone } = req.body;
     const normalizedEmail = email.trim().toLowerCase();
     const inputPhone = normalizePhoneDigits(phone);
 
     const [users] = await pool.query(
-      'SELECT id, name, email, phone, password_hash, account_status FROM users WHERE email = ?',
+      'SELECT id, name, email, phone, account_status FROM users WHERE email = ?',
       [normalizedEmail]
     );
 
@@ -329,6 +331,75 @@ async function verifyForgotPassword(req, res, next) {
       });
     }
 
+    const otpResult = issueOtp(user.email);
+    if (!otpResult.ok) {
+      return res.status(429).json({
+        success: false,
+        message: `Please wait ${otpResult.retryAfterSeconds}s before requesting another verification code.`,
+        retryAfterSeconds: otpResult.retryAfterSeconds,
+      });
+    }
+
+    let delivery;
+    try {
+      delivery = await sendPasswordResetOtpEmail({
+        to: user.email,
+        name: user.name,
+        otp: otpResult.otp,
+      });
+    } catch (mailError) {
+      clearOtp(user.email);
+      throw mailError;
+    }
+
+    const [localPart, domainPart] = user.email.split('@');
+    const maskedEmail = `${localPart.slice(0, 2)}***@${domainPart}`;
+
+    return res.json({
+      success: true,
+      message:
+        delivery.deliveryMethod === 'smtp'
+          ? `A 6-digit verification OTP has been sent to ${maskedEmail}.`
+          : `A 6-digit verification OTP was generated for ${maskedEmail}. (Check backend server console while SMTP is unconfigured locally.)`,
+      deliveryMethod: delivery.deliveryMethod,
+      expiresInSeconds: otpResult.expiresInSeconds,
+      cooldownSeconds: otpResult.cooldownSeconds,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// step 2: validate 6-digit OTP and issue single-use short-lived resetToken
+async function verifyForgotPasswordOtp(req, res, next) {
+  try {
+    const { email, otp } = req.body;
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const check = verifyOtp(normalizedEmail, otp);
+    if (!check.ok) {
+      const status = check.reason === 'LOCKED' ? 429 : 401;
+      return res.status(status).json({
+        success: false,
+        message: check.message,
+        reason: check.reason,
+        attemptsRemaining: check.attemptsRemaining,
+      });
+    }
+
+    const [users] = await pool.query(
+      'SELECT id, name, email, password_hash, account_status FROM users WHERE email = ?',
+      [normalizedEmail]
+    );
+
+    if (users.length === 0 || users[0].account_status !== 'active') {
+      return res.status(401).json({
+        success: false,
+        message: 'Account unavailable for password reset.',
+      });
+    }
+
+    const user = users[0];
     // Bind reset token to a slice of current password_hash so it automatically becomes single-use
     const resetSecret = `${JWT_SECRET}:${user.password_hash.slice(-12)}`;
     const resetToken = jwt.sign(
@@ -339,7 +410,7 @@ async function verifyForgotPassword(req, res, next) {
 
     return res.json({
       success: true,
-      message: 'Account verified. Please enter your new password.',
+      message: 'OTP verified. You may now set your new password.',
       resetToken,
       accountName: user.name,
     });
@@ -404,6 +475,7 @@ module.exports = {
   getCurrentUser,
   logout,
   changePassword,
-  verifyForgotPassword,
+  requestForgotPasswordOtp,
+  verifyForgotPasswordOtp,
   resetPassword,
 };

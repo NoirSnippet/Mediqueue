@@ -198,6 +198,30 @@ function validateForgotPasswordVerify(req, res, next) {
   next();
 }
 
+// validate forgot-password OTP verification payload
+function validateForgotPasswordOtp(req, res, next) {
+  const { email, otp } = req.body;
+  const errors = [];
+
+  if (!email || !isValidEmail(email)) {
+    errors.push('A valid registered email address is required.');
+  }
+
+  if (!otp || !/^\d{6}$/.test(String(otp).trim())) {
+    errors.push('Please enter the 6-digit verification OTP.');
+  }
+
+  if (errors.length > 0) {
+    return res.status(400).json({
+      success: false,
+      message: errors[0],
+      errors,
+    });
+  }
+
+  next();
+}
+
 // validate forgot-password reset completion payload
 function validateResetPassword(req, res, next) {
   const { resetToken, newPassword } = req.body;
@@ -233,5 +257,6 @@ module.exports = {
   validateSchedule,
   validateChangePassword,
   validateForgotPasswordVerify,
+  validateForgotPasswordOtp,
   validateResetPassword,
 };

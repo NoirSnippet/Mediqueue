@@ -1,15 +1,30 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { KeyRound, Mail, Phone, Lock, Eye, EyeOff, AlertCircle, CheckCircle2, ArrowLeft } from 'lucide-react';
+import {
+  KeyRound,
+  Mail,
+  Phone,
+  Lock,
+  Eye,
+  EyeOff,
+  AlertCircle,
+  CheckCircle2,
+  ArrowLeft,
+  ShieldCheck,
+  RefreshCw,
+} from 'lucide-react';
 import api from '../../services/api';
 import Alert from '../../components/common/Alert';
 
 export default function ForgotPasswordPage() {
-  const [step, setStep] = useState(1); // 1: Verify Identity, 2: Set New Password, 3: Completed
+  const [step, setStep] = useState(1); // 1: Verify Email+Phone, 2: Enter Email OTP, 3: Set New Password, 4: Done
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [otp, setOtp] = useState('');
   const [resetToken, setResetToken] = useState('');
   const [accountName, setAccountName] = useState('');
+  const [infoMessage, setInfoMessage] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0);
 
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -20,7 +35,47 @@ export default function ForgotPasswordPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleVerifySubmit = async (e) => {
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
+
+  const requestOtp = async () => {
+    setError('');
+    setInfoMessage('');
+    setLoading(true);
+    try {
+      const res = await api.post('/auth/forgot-password/request-otp', {
+        email: email.trim(),
+        phone: phone.trim(),
+      });
+      if (res.data.success) {
+        setInfoMessage(res.data.message);
+        setResendCooldown(res.data.cooldownSeconds || 60);
+        setOtp('');
+        setFieldErrors({});
+        setStep(2);
+      }
+    } catch (err) {
+      const msg = err.response?.data?.message || 'Unable to send OTP. Please verify your details.';
+      setError(msg);
+      if (err.response?.status === 429 && err.response?.data?.retryAfterSeconds) {
+        setResendCooldown(err.response.data.retryAfterSeconds);
+      } else if (msg.toLowerCase().includes('match')) {
+        setFieldErrors({
+          email: 'Verify your registered email',
+          phone: 'Verify your registered phone number',
+        });
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRequestOtpSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -43,28 +98,37 @@ export default function ForgotPasswordPage() {
       return;
     }
 
+    await requestOtp();
+  };
+
+  const handleVerifyOtpSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+
+    const cleanOtp = otp.trim();
+    if (!/^\d{6}$/.test(cleanOtp)) {
+      setFieldErrors({ otp: 'Please enter the 6-digit numeric OTP sent to your email.' });
+      return;
+    }
+
     setFieldErrors({});
     setLoading(true);
 
     try {
-      const res = await api.post('/auth/forgot-password/verify', {
+      const res = await api.post('/auth/forgot-password/verify-otp', {
         email: email.trim(),
-        phone: phone.trim(),
+        otp: cleanOtp,
       });
       if (res.data.success) {
         setResetToken(res.data.resetToken);
         setAccountName(res.data.accountName || '');
-        setStep(2);
+        setInfoMessage('');
+        setStep(3);
       }
     } catch (err) {
-      const msg = err.response?.data?.message || 'Verification failed. Please check your details.';
+      const msg = err.response?.data?.message || 'Invalid or expired OTP.';
       setError(msg);
-      if (msg.toLowerCase().includes('match')) {
-        setFieldErrors({
-          email: 'Verify your registered email',
-          phone: 'Verify your registered phone number',
-        });
-      }
+      setFieldErrors({ otp: msg });
     } finally {
       setLoading(false);
     }
@@ -101,10 +165,10 @@ export default function ForgotPasswordPage() {
         newPassword,
       });
       if (res.data.success) {
-        setStep(3);
+        setStep(4);
       }
     } catch (err) {
-      const msg = err.response?.data?.message || 'Unable to reset password. Please verify again.';
+      const msg = err.response?.data?.message || 'Unable to reset password. Please restart verification.';
       setError(msg);
       if (err.response?.status === 401 || err.response?.status === 400) {
         setResetToken('');
@@ -118,7 +182,7 @@ export default function ForgotPasswordPage() {
     <div className="auth-wrapper">
       <div className="container" style={{ maxWidth: '480px' }}>
         <div className="card auth-card">
-          <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+          <div style={{ textAlign: 'center', marginBottom: '22px' }}>
             <div
               style={{
                 width: '52px',
@@ -132,24 +196,44 @@ export default function ForgotPasswordPage() {
                 marginBottom: '14px',
               }}
             >
-              <KeyRound size={26} />
+              {step === 2 ? <ShieldCheck size={26} /> : <KeyRound size={26} />}
             </div>
             <h2 style={{ fontSize: '1.7rem', marginBottom: '6px' }}>
               {step === 1 && 'Forgot Password'}
-              {step === 2 && 'Set New Password'}
-              {step === 3 && 'Password Reset Complete'}
+              {step === 2 && 'Verify Email OTP'}
+              {step === 3 && 'Set New Password'}
+              {step === 4 && 'Password Reset Complete'}
             </h2>
             <p style={{ color: 'var(--slate-500)', fontSize: '0.9rem' }}>
-              {step === 1 && 'Verify your registered email and mobile number to reset your password.'}
-              {step === 2 && `Identity verified for ${accountName || email}. Choose a strong new password.`}
-              {step === 3 && 'Your account credentials have been updated securely.'}
+              {step === 1 && 'Enter your registered email and phone number to receive a 6-digit OTP.'}
+              {step === 2 && 'Enter the 6-digit verification code sent to your email address.'}
+              {step === 3 && `Verified for ${accountName || email}. Create your new password below.`}
+              {step === 4 && 'Your account credentials have been updated securely.'}
             </p>
           </div>
 
+          {step < 4 && (
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '20px' }}>
+              {[1, 2, 3].map((idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    flex: 1,
+                    height: '4px',
+                    borderRadius: '99px',
+                    backgroundColor: step >= idx ? 'var(--primary-600)' : 'var(--slate-200)',
+                    transition: 'background-color 0.2s ease',
+                  }}
+                />
+              ))}
+            </div>
+          )}
+
+          {infoMessage && <Alert type="info" message={infoMessage} onClose={() => setInfoMessage('')} />}
           {error && <Alert type="danger" message={error} onClose={() => setError('')} />}
 
           {step === 1 && (
-            <form onSubmit={handleVerifySubmit} noValidate>
+            <form onSubmit={handleRequestOtpSubmit} noValidate>
               <div className="form-group">
                 <label className="form-label">
                   Registered Email Address <span className="required-star">*</span>
@@ -213,12 +297,83 @@ export default function ForgotPasswordPage() {
               </div>
 
               <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '12px' }} disabled={loading}>
-                {loading ? 'Verifying Account...' : 'Verify Account & Continue'}
+                {loading ? 'Sending Verification OTP...' : 'Send 6-Digit OTP'}
               </button>
             </form>
           )}
 
           {step === 2 && (
+            <form onSubmit={handleVerifyOtpSubmit} noValidate>
+              <div className="form-group" style={{ marginBottom: '20px' }}>
+                <label className="form-label">
+                  6-Digit Verification OTP <span className="required-star">*</span>
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  className={`form-control ${fieldErrors.otp ? 'is-invalid' : ''}`}
+                  placeholder="000000"
+                  style={{
+                    textAlign: 'center',
+                    fontSize: '1.5rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.45rem',
+                    padding: '12px',
+                  }}
+                  value={otp}
+                  onChange={(e) => {
+                    const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 6);
+                    setOtp(digitsOnly);
+                    if (fieldErrors.otp) setFieldErrors((prev) => ({ ...prev, otp: '' }));
+                  }}
+                  required
+                />
+                {fieldErrors.otp && (
+                  <div className="field-error-message">
+                    <AlertCircle size={14} />
+                    <span>{fieldErrors.otp}</span>
+                  </div>
+                )}
+                <div style={{ fontSize: '0.8rem', color: 'var(--slate-500)', marginTop: '8px', textAlign: 'center' }}>
+                  Code expires in 5 minutes (maximum 5 attempts).
+                </div>
+              </div>
+
+              <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '12px' }} disabled={loading}>
+                {loading ? 'Verifying OTP...' : 'Verify OTP & Continue'}
+              </button>
+
+              <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                  onClick={requestOtp}
+                  disabled={loading || resendCooldown > 0}
+                >
+                  <RefreshCw size={14} />
+                  <span>{resendCooldown > 0 ? `Resend (${resendCooldown}s)` : 'Resend OTP'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ flex: 1 }}
+                  onClick={() => {
+                    setStep(1);
+                    setError('');
+                    setInfoMessage('');
+                    setFieldErrors({});
+                  }}
+                >
+                  Change Email
+                </button>
+              </div>
+            </form>
+          )}
+
+          {step === 3 && (
             <form onSubmit={handleResetSubmit} noValidate>
               <div className="form-group">
                 <label className="form-label">
@@ -305,24 +460,10 @@ export default function ForgotPasswordPage() {
               <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '12px' }} disabled={loading || !resetToken}>
                 {loading ? 'Resetting Password...' : 'Reset Password'}
               </button>
-
-              <button
-                type="button"
-                className="btn btn-secondary"
-                style={{ width: '100%', marginTop: '10px' }}
-                onClick={() => {
-                  setStep(1);
-                  setError('');
-                  setFieldErrors({});
-                  setResetToken('');
-                }}
-              >
-                Use Different Account
-              </button>
             </form>
           )}
 
-          {step === 3 && (
+          {step === 4 && (
             <div style={{ textAlign: 'center', padding: '10px 0' }}>
               <div
                 style={{

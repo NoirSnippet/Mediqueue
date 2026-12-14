@@ -14,9 +14,11 @@ const {
   validateSchedule,
   validateChangePassword,
   validateForgotPasswordVerify,
+  validateForgotPasswordOtp,
   validateResetPassword,
 } = require('../middleware/validationMiddleware');
 const { authenticateToken, authorizeRoles, JWT_SECRET } = require('../middleware/authMiddleware');
+const { issueOtp, verifyOtp, clearOtp } = require('../utils/otpManager');
 
 let testsPassed = 0;
 let testsFailed = 0;
@@ -374,6 +376,50 @@ runTest('validateForgotPasswordVerify and validateResetPassword reject incomplet
   );
   assert.strictEqual(verifyStatus, 400);
   assert.strictEqual(resetStatus, 400);
+});
+
+runTest('validateForgotPasswordOtp rejects non-6-digit OTPs', () => {
+  let otpStatus = null;
+  validateForgotPasswordOtp(
+    { body: { email: 'user@example.com', otp: '12a4' } },
+    { status: (c) => { otpStatus = c; return { json: () => {} }; } },
+    () => {}
+  );
+  assert.strictEqual(otpStatus, 400);
+});
+
+runTest('otpManager enforces single-use, cooldown, and 5-attempt lockout', () => {
+  const testEmail = 'otp.test@example.com';
+  clearOtp(testEmail);
+
+  const issued = issueOtp(testEmail);
+  assert.strictEqual(issued.ok, true);
+  assert.match(issued.otp, /^\d{6}$/);
+
+  const cooldown = issueOtp(testEmail);
+  assert.strictEqual(cooldown.ok, false);
+  assert.strictEqual(cooldown.reason, 'COOLDOWN');
+
+  // Consume OTP once
+  const okCheck = verifyOtp(testEmail, issued.otp);
+  assert.strictEqual(okCheck.ok, true);
+
+  // Replay attempt must fail
+  const replay = verifyOtp(testEmail, issued.otp);
+  assert.strictEqual(replay.ok, false);
+
+  // Test 5 wrong attempts lockout
+  clearOtp(testEmail);
+  const issued2 = issueOtp(testEmail);
+  for (let i = 1; i <= 4; i++) {
+    const wrong = verifyOtp(testEmail, '000000');
+    assert.strictEqual(wrong.ok, false);
+    assert.strictEqual(wrong.reason, 'INVALID');
+  }
+  const fifthWrong = verifyOtp(testEmail, '000000');
+  assert.strictEqual(fifthWrong.ok, false);
+  assert.strictEqual(fifthWrong.reason, 'LOCKED');
+  clearOtp(testEmail);
 });
 
 console.log(`\nResults: ${testsPassed} passed, ${testsFailed} failed.\n`);
