@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { pool } = require('../config/db');
 const { JWT_SECRET } = require('../middleware/authMiddleware');
+const { normalizePhoneDigits } = require('../middleware/validationMiddleware');
 
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 
@@ -102,7 +103,8 @@ async function login(req, res, next) {
     if (users.length === 0) {
       return res.status(401).json({
         success: false,
-        message: 'Invalid email or password.',
+        field: 'email',
+        message: 'Wrong email address. No account found with this email.',
       });
     }
 
@@ -112,6 +114,7 @@ async function login(req, res, next) {
     if (user.account_status !== 'active') {
       return res.status(403).json({
         success: false,
+        field: 'email',
         message: `Your account is currently ${user.account_status}. Please contact clinic support.`,
       });
     }
@@ -121,7 +124,8 @@ async function login(req, res, next) {
     if (!isPasswordMatch) {
       return res.status(401).json({
         success: false,
-        message: 'Invalid email or password.',
+        field: 'password',
+        message: 'Wrong password. Please check your password and try again.',
       });
     }
 
@@ -275,7 +279,8 @@ async function changePassword(req, res, next) {
     if (!isMatch) {
       return res.status(401).json({
         success: false,
-        message: 'Current password is incorrect.',
+        field: 'currentPassword',
+        message: 'Wrong current password. Please check and try again.',
       });
     }
 
@@ -293,21 +298,23 @@ async function changePassword(req, res, next) {
   }
 }
 
-// reset password directly by registered email address
+// reset password by verifying registered email + phone number (no OTP required)
 async function forgotPassword(req, res, next) {
   try {
-    const { email, newPassword } = req.body;
+    const { email, phone, newPassword } = req.body;
     const normalizedEmail = email.trim().toLowerCase();
+    const inputPhone = normalizePhoneDigits(phone);
 
     const [users] = await pool.query(
-      'SELECT id, account_status FROM users WHERE email = ?',
+      'SELECT id, phone, account_status FROM users WHERE email = ?',
       [normalizedEmail]
     );
 
     if (users.length === 0) {
       return res.status(404).json({
         success: false,
-        message: 'No account found with this email address.',
+        field: 'email',
+        message: 'Wrong email address. No account found with this email.',
       });
     }
 
@@ -315,7 +322,17 @@ async function forgotPassword(req, res, next) {
     if (user.account_status !== 'active') {
       return res.status(403).json({
         success: false,
+        field: 'email',
         message: `This account is currently ${user.account_status}. Please contact clinic support.`,
+      });
+    }
+
+    const storedPhone = normalizePhoneDigits(user.phone);
+    if (!storedPhone || inputPhone !== storedPhone) {
+      return res.status(401).json({
+        success: false,
+        field: 'phone',
+        message: 'Wrong phone number. This number does not match the registered account.',
       });
     }
 

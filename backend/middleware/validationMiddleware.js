@@ -11,6 +11,12 @@ const isValidTimeString = (timeStr) => {
   return /^([01]\d|2[0-3]):([0-5]\d)(:([0-5]\d))?$/.test(timeStr);
 };
 
+// Normalize phone number by extracting digits and comparing trailing 10 digits when available
+const normalizePhoneDigits = (phone) => {
+  const digits = String(phone || '').replace(/\D/g, '');
+  return digits.length > 10 ? digits.slice(-10) : digits;
+};
+
 // validate registration form input before hitting the db
 function validateRegistration(req, res, next) {
   const { name, email, phone, password } = req.body;
@@ -167,22 +173,32 @@ function validateChangePassword(req, res, next) {
   next();
 }
 
-// validate forgot-password payload (email + newPassword)
+// validate forgot-password payload (email + registered phone + newPassword)
 function validateForgotPassword(req, res, next) {
-  const { email, newPassword } = req.body;
+  const { email, phone, newPassword } = req.body;
   const errors = [];
+  let field = null;
 
   if (!email || !isValidEmail(email)) {
-    errors.push('A valid registered email address is required.');
+    field = field || 'email';
+    errors.push('Wrong email format. Please enter a valid registered email address.');
+  }
+
+  const phoneDigits = normalizePhoneDigits(phone);
+  if (!phoneDigits || phoneDigits.length < 7) {
+    field = field || 'phone';
+    errors.push('Wrong phone number format. Please enter your registered mobile number.');
   }
 
   if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 6) {
+    field = field || 'newPassword';
     errors.push('New password must be at least 6 characters long.');
   }
 
   if (errors.length > 0) {
     return res.status(400).json({
       success: false,
+      field,
       message: errors[0],
       errors,
     });
@@ -195,6 +211,7 @@ module.exports = {
   isValidEmail,
   isValidDateString,
   isValidTimeString,
+  normalizePhoneDigits,
   validateRegistration,
   validateLogin,
   validateAppointmentBooking,

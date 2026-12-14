@@ -113,10 +113,11 @@ async function runGroupAuth() {
   const forgotInvalidRes = await simulateRequest({
     method: 'POST',
     url: '/api/auth/forgot-password',
-    body: { email: 'bad', newPassword: '12' },
+    body: { email: 'bad', phone: '12', newPassword: '12' },
   });
   assert.strictEqual(forgotInvalidRes.statusCode, 400);
-  console.log('  PASS: POST /api/auth/forgot-password validates payload');
+  assert.strictEqual(forgotInvalidRes.body.field, 'email');
+  console.log('  PASS: POST /api/auth/forgot-password validates payload and identifies field');
 }
 
 async function runGroupRBAC() {

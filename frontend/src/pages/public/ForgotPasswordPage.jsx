@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { KeyRound, Mail, Lock, Eye, EyeOff, AlertCircle, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { KeyRound, Mail, Phone, Lock, Eye, EyeOff, AlertCircle, CheckCircle2, ArrowLeft } from 'lucide-react';
 import api from '../../services/api';
 import Alert from '../../components/common/Alert';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -24,7 +25,14 @@ export default function ForgotPasswordPage() {
     if (!email.trim()) {
       errs.email = 'Please enter your registered email address.';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      errs.email = 'Please enter a valid email address.';
+      errs.email = 'Wrong email format. Please enter a valid email address.';
+    }
+
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (!phone.trim()) {
+      errs.phone = 'Please enter your registered phone number.';
+    } else if (phoneDigits.length < 7) {
+      errs.phone = 'Wrong phone number format. Please enter a valid mobile number.';
     }
 
     if (!newPassword) {
@@ -41,6 +49,7 @@ export default function ForgotPasswordPage() {
 
     if (Object.keys(errs).length > 0) {
       setFieldErrors(errs);
+      setError('Please fix the highlighted fields below.');
       return;
     }
 
@@ -50,16 +59,25 @@ export default function ForgotPasswordPage() {
     try {
       const res = await api.post('/auth/forgot-password', {
         email: email.trim(),
+        phone: phone.trim(),
         newPassword,
       });
       if (res.data.success) {
         setDone(true);
       }
     } catch (err) {
-      const msg = err.response?.data?.message || 'Unable to reset password. Please check your email address.';
+      const msg = err.response?.data?.message || 'Unable to reset password. Please check your details.';
+      const field = err.response?.data?.field;
       setError(msg);
-      if (msg.toLowerCase().includes('email') || msg.toLowerCase().includes('account')) {
-        setFieldErrors({ email: 'No active account found with this email.' });
+
+      if (field) {
+        setFieldErrors({ [field]: msg });
+      } else if (msg.toLowerCase().includes('phone') || msg.toLowerCase().includes('number')) {
+        setFieldErrors({ phone: msg });
+      } else if (msg.toLowerCase().includes('email') || msg.toLowerCase().includes('account')) {
+        setFieldErrors({ email: msg });
+      } else if (msg.toLowerCase().includes('password')) {
+        setFieldErrors({ newPassword: msg });
       }
     } finally {
       setLoading(false);
@@ -92,7 +110,7 @@ export default function ForgotPasswordPage() {
             <p style={{ color: 'var(--slate-500)', fontSize: '0.9rem' }}>
               {done
                 ? 'Your MediQueue account password has been updated.'
-                : 'Enter your registered email address and choose a new password.'}
+                : 'Confirm your registered email and phone number to set a new password.'}
             </p>
           </div>
 
@@ -127,6 +145,37 @@ export default function ForgotPasswordPage() {
                   <div className="field-error-message">
                     <AlertCircle size={14} />
                     <span>{fieldErrors.email}</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">
+                  Registered Phone Number <span className="required-star">*</span>
+                </label>
+                <div style={{ position: 'relative' }}>
+                  <Phone
+                    size={18}
+                    color={fieldErrors.phone ? '#ef4444' : 'var(--slate-400)'}
+                    style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }}
+                  />
+                  <input
+                    type="tel"
+                    className={`form-control ${fieldErrors.phone ? 'is-invalid' : ''}`}
+                    placeholder="e.g. 9876543210 or +91-9876543210"
+                    style={{ paddingLeft: '38px' }}
+                    value={phone}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      if (fieldErrors.phone) setFieldErrors((prev) => ({ ...prev, phone: '' }));
+                    }}
+                    required
+                  />
+                </div>
+                {fieldErrors.phone && (
+                  <div className="field-error-message">
+                    <AlertCircle size={14} />
+                    <span>{fieldErrors.phone}</span>
                   </div>
                 )}
               </div>
@@ -214,7 +263,7 @@ export default function ForgotPasswordPage() {
               </div>
 
               <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '12px' }} disabled={loading}>
-                {loading ? 'Resetting Password...' : 'Reset Password'}
+                {loading ? 'Verifying & Resetting...' : 'Reset Password'}
               </button>
             </form>
           ) : (

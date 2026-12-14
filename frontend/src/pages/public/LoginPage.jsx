@@ -49,13 +49,15 @@ export default function LoginPage() {
       else navigate('/');
     } catch (err) {
       const serverMsg = err.response?.data?.message || err.message || 'Login failed. Please check your credentials.';
+      const field = err.response?.data?.field;
       setError(serverMsg);
 
-      if (serverMsg.toLowerCase().includes('password') || serverMsg.toLowerCase().includes('credential')) {
-        setFieldErrors({
-          email: 'Check this email address',
-          password: 'Or check this password',
-        });
+      if (field) {
+        setFieldErrors({ [field]: serverMsg });
+      } else if (serverMsg.toLowerCase().includes('email')) {
+        setFieldErrors({ email: serverMsg });
+      } else if (serverMsg.toLowerCase().includes('password') || serverMsg.toLowerCase().includes('credential')) {
+        setFieldErrors({ password: serverMsg });
       }
     } finally {
       setLoading(false);

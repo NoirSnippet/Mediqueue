@@ -7,6 +7,7 @@ const {
   isValidEmail,
   isValidDateString,
   isValidTimeString,
+  normalizePhoneDigits,
   validateRegistration,
   validateLogin,
   validateAppointmentBooking,
@@ -339,6 +340,12 @@ runTest('catches conflict when booking the same doctor slot twice', () => {
 
 // password change & forgot password validators
 console.log('\nTesting password management validators...');
+runTest('normalizes phone formats cleanly to 10 digits', () => {
+  assert.strictEqual(normalizePhoneDigits('+91-8791640669'), '8791640669');
+  assert.strictEqual(normalizePhoneDigits('08791640669'), '8791640669');
+  assert.strictEqual(normalizePhoneDigits('+91 90000 00001'), '9000000001');
+});
+
 runTest('validateChangePassword rejects matching old/new or short passwords', () => {
   let status = null;
   const mockRes = {
@@ -351,14 +358,16 @@ runTest('validateChangePassword rejects matching old/new or short passwords', ()
   assert.strictEqual(status, 400);
 });
 
-runTest('validateForgotPassword rejects invalid email or short password', () => {
+runTest('validateForgotPassword rejects invalid email, phone, or short password', () => {
   let status = null;
+  let body = null;
   validateForgotPassword(
-    { body: { email: 'bad', newPassword: '12' } },
-    { status: (c) => { status = c; return { json: () => {} }; } },
+    { body: { email: 'user@example.com', phone: '12', newPassword: 'ValidPass1' } },
+    { status: (c) => { status = c; return { json: (d) => (body = d) }; } },
     () => {}
   );
   assert.strictEqual(status, 400);
+  assert.strictEqual(body.field, 'phone');
 });
 
 console.log(`\nResults: ${testsPassed} passed, ${testsFailed} failed.\n`);
