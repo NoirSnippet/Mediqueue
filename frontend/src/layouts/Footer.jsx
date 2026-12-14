@@ -13,13 +13,17 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
   const { isAuthenticated, role } = useAuth();
 
+  const handleLinkClick = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+  };
+
   return (
     <footer className="footer">
       <div className="container">
         <div className="footer-inner">
           {/* Column 1: Brand & Academic Overview */}
           <div className="footer-brand-col">
-            <Link to="/" className="brand-logo" style={{ marginBottom: '14px' }}>
+            <Link to="/" onClick={handleLinkClick} className="brand-logo" style={{ marginBottom: '14px' }}>
               <div className="brand-icon">
                 <Activity size={18} />
               </div>
@@ -38,19 +42,19 @@ export default function Footer() {
             <h4 className="footer-title">Navigation</h4>
             <ul className="footer-links">
               <li>
-                <Link to="/">Home</Link>
+                <Link to="/" onClick={handleLinkClick}>Home</Link>
               </li>
               <li>
-                <Link to="/doctors">Find Doctors</Link>
+                <Link to="/doctors" onClick={handleLinkClick}>Find Doctors</Link>
               </li>
               <li>
-                <Link to="/bookings">Current Bookings</Link>
+                <Link to="/bookings" onClick={handleLinkClick}>Current Bookings</Link>
               </li>
               <li>
-                <Link to="/contact">Contact Us</Link>
+                <Link to="/contact" onClick={handleLinkClick}>Contact Us</Link>
               </li>
               <li>
-                <Link to="/about">About & System</Link>
+                <Link to="/about" onClick={handleLinkClick}>About & System</Link>
               </li>
             </ul>
           </div>
@@ -60,25 +64,25 @@ export default function Footer() {
             <h4 className="footer-title">Portals</h4>
             <ul className="footer-links">
               <li>
-                <Link to={isAuthenticated && role === 'patient' ? '/patient/dashboard' : '/login'}>
+                <Link to={isAuthenticated && role === 'patient' ? '/patient/dashboard' : '/login'} onClick={handleLinkClick}>
                   {isAuthenticated && role === 'patient' ? 'Patient Dashboard' : 'Patient Sign In'}
                 </Link>
               </li>
               <li>
-                <Link to="/register">Patient Registration</Link>
+                <Link to="/register" onClick={handleLinkClick}>Patient Registration</Link>
               </li>
               <li>
-                <Link to={isAuthenticated && role === 'doctor' ? '/doctor/queue' : '/login'}>
+                <Link to={isAuthenticated && role === 'doctor' ? '/doctor/queue' : '/login'} onClick={handleLinkClick}>
                   Doctor Cockpit
                 </Link>
               </li>
               <li>
-                <Link to={isAuthenticated && role === 'admin' ? '/admin/dashboard' : '/login'}>
+                <Link to={isAuthenticated && role === 'admin' ? '/admin/dashboard' : '/login'} onClick={handleLinkClick}>
                   Admin Console
                 </Link>
               </li>
               <li>
-                <Link to="/forgot-password">Forgot Password</Link>
+                <Link to="/forgot-password" onClick={handleLinkClick}>Forgot Password</Link>
               </li>
             </ul>
           </div>
