@@ -54,7 +54,7 @@ export default function AboutPage() {
           className="card"
           style={{
             marginBottom: '30px',
-            background: 'linear-gradient(135deg, #f0f9ff, #f8fafc)',
+            background: 'linear-gradient(135deg, var(--primary-50), #ffffff)',
             border: '1px solid var(--primary-200)',
             padding: '24px',
           }}
