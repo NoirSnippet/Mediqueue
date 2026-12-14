@@ -3,6 +3,7 @@ import api from '../../services/api';
 import { User, Mail, Phone, Calendar, Heart, MapPin, FileText, CheckCircle2 } from 'lucide-react';
 import Alert from '../../components/common/Alert';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import ChangePasswordCard from '../../components/common/ChangePasswordCard';
 
 export default function PatientProfilePage() {
   const [profile, setProfile] = useState(null);
@@ -224,6 +225,8 @@ export default function PatientProfilePage() {
           </div>
         </div>
       </form>
+
+      <ChangePasswordCard subtitle="Change your patient portal password at any time." />
     </div>
   );
 }

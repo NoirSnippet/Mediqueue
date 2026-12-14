@@ -101,6 +101,30 @@ async function runGroupAuth() {
   });
   assert.strictEqual(loginRes.statusCode, 400);
   console.log('  PASS: POST /api/auth/login rejects invalid input');
+
+  const changePassUnauthRes = await simulateRequest({
+    method: 'POST',
+    url: '/api/auth/change-password',
+    body: { currentPassword: 'old', newPassword: 'newpassword1' },
+  });
+  assert.strictEqual(changePassUnauthRes.statusCode, 401);
+  console.log('  PASS: POST /api/auth/change-password requires auth token');
+
+  const forgotVerifyInvalidRes = await simulateRequest({
+    method: 'POST',
+    url: '/api/auth/forgot-password/verify',
+    body: { email: 'bad', phone: '12' },
+  });
+  assert.strictEqual(forgotVerifyInvalidRes.statusCode, 400);
+  console.log('  PASS: POST /api/auth/forgot-password/verify validates payload');
+
+  const resetBadTokenRes = await simulateRequest({
+    method: 'POST',
+    url: '/api/auth/forgot-password/reset',
+    body: { resetToken: 'not-a-valid-jwt', newPassword: 'NewPassword@2026' },
+  });
+  assert.strictEqual(resetBadTokenRes.statusCode, 400);
+  console.log('  PASS: POST /api/auth/forgot-password/reset rejects invalid reset token');
 }
 
 async function runGroupRBAC() {

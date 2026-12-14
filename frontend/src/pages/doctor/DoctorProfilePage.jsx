@@ -5,6 +5,7 @@ import { Stethoscope, User, MapPin, Activity, CheckCircle2, ShieldCheck, Mail, P
 import Alert from '../../components/common/Alert';
 import Badge from '../../components/common/Badge';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import ChangePasswordCard from '../../components/common/ChangePasswordCard';
 
 export default function DoctorProfilePage() {
   const { user } = useAuth();
@@ -191,6 +192,8 @@ export default function DoctorProfilePage() {
           </div>
         </div>
       </div>
+
+      <ChangePasswordCard subtitle="Update your doctor portal login password." />
     </div>
   );
 }

@@ -7,10 +7,14 @@ const {
   isValidEmail,
   isValidDateString,
   isValidTimeString,
+  normalizePhoneDigits,
   validateRegistration,
   validateLogin,
   validateAppointmentBooking,
   validateSchedule,
+  validateChangePassword,
+  validateForgotPasswordVerify,
+  validateResetPassword,
 } = require('../middleware/validationMiddleware');
 const { authenticateToken, authorizeRoles, JWT_SECRET } = require('../middleware/authMiddleware');
 
@@ -333,6 +337,43 @@ runTest('catches conflict when booking the same doctor slot twice', () => {
     },
     /just booked by another patient/
   );
+});
+
+// password change & forgot password validators
+console.log('\nTesting password management validators...');
+runTest('normalizes Indian mobile formats consistently to 10 digits', () => {
+  assert.strictEqual(normalizePhoneDigits('+91-8791640669'), '8791640669');
+  assert.strictEqual(normalizePhoneDigits('08791640669'), '8791640669');
+  assert.strictEqual(normalizePhoneDigits('+91 90000 00001'), '9000000001');
+});
+
+runTest('validateChangePassword rejects matching old/new or short passwords', () => {
+  let status = null;
+  const mockRes = {
+    status: (code) => {
+      status = code;
+      return { json: () => {} };
+    },
+  };
+  validateChangePassword({ body: { currentPassword: 'abc', newPassword: 'abc' } }, mockRes, () => {});
+  assert.strictEqual(status, 400);
+});
+
+runTest('validateForgotPasswordVerify and validateResetPassword reject incomplete input', () => {
+  let verifyStatus = null;
+  let resetStatus = null;
+  validateForgotPasswordVerify(
+    { body: { email: 'bad', phone: '123' } },
+    { status: (c) => { verifyStatus = c; return { json: () => {} }; } },
+    () => {}
+  );
+  validateResetPassword(
+    { body: { resetToken: '', newPassword: '12' } },
+    { status: (c) => { resetStatus = c; return { json: () => {} }; } },
+    () => {}
+  );
+  assert.strictEqual(verifyStatus, 400);
+  assert.strictEqual(resetStatus, 400);
 });
 
 console.log(`\nResults: ${testsPassed} passed, ${testsFailed} failed.\n`);

@@ -11,6 +11,12 @@ const isValidTimeString = (timeStr) => {
   return /^([01]\d|2[0-3]):([0-5]\d)(:([0-5]\d))?$/.test(timeStr);
 };
 
+// Normalize phone number by extracting digits and comparing trailing 10 digits when available
+const normalizePhoneDigits = (phone) => {
+  const digits = String(phone || '').replace(/\D/g, '');
+  return digits.length > 10 ? digits.slice(-10) : digits;
+};
+
 // validate registration form input before hitting the db
 function validateRegistration(req, res, next) {
   const { name, email, phone, password } = req.body;
@@ -139,12 +145,93 @@ function validateSchedule(req, res, next) {
   next();
 }
 
+// validate authenticated password change request
+function validateChangePassword(req, res, next) {
+  const { currentPassword, newPassword } = req.body;
+  const errors = [];
+
+  if (!currentPassword || typeof currentPassword !== 'string' || !currentPassword.trim()) {
+    errors.push('Current password is required.');
+  }
+
+  if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 6) {
+    errors.push('New password must be at least 6 characters long.');
+  }
+
+  if (currentPassword && newPassword && currentPassword === newPassword) {
+    errors.push('New password must be different from your current password.');
+  }
+
+  if (errors.length > 0) {
+    return res.status(400).json({
+      success: false,
+      message: errors[0],
+      errors,
+    });
+  }
+
+  next();
+}
+
+// validate forgot-password identity verification payload
+function validateForgotPasswordVerify(req, res, next) {
+  const { email, phone } = req.body;
+  const errors = [];
+
+  if (!email || !isValidEmail(email)) {
+    errors.push('A valid registered email address is required.');
+  }
+
+  const digits = normalizePhoneDigits(phone);
+  if (!digits || digits.length < 7) {
+    errors.push('A valid registered phone number is required.');
+  }
+
+  if (errors.length > 0) {
+    return res.status(400).json({
+      success: false,
+      message: errors[0],
+      errors,
+    });
+  }
+
+  next();
+}
+
+// validate forgot-password reset completion payload
+function validateResetPassword(req, res, next) {
+  const { resetToken, newPassword } = req.body;
+  const errors = [];
+
+  if (!resetToken || typeof resetToken !== 'string' || !resetToken.trim()) {
+    errors.push('A valid password reset token is required.');
+  }
+
+  if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 6) {
+    errors.push('New password must be at least 6 characters long.');
+  }
+
+  if (errors.length > 0) {
+    return res.status(400).json({
+      success: false,
+      message: errors[0],
+      errors,
+    });
+  }
+
+  next();
+}
+
 module.exports = {
   isValidEmail,
   isValidDateString,
   isValidTimeString,
+  normalizePhoneDigits,
   validateRegistration,
   validateLogin,
   validateAppointmentBooking,
   validateSchedule,
+  validateChangePassword,
+  validateForgotPasswordVerify,
+  validateResetPassword,
 };

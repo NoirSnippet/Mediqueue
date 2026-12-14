@@ -12,6 +12,7 @@ import AboutPage from './pages/public/AboutPage';
 import DoctorDirectoryPage from './pages/public/DoctorDirectoryPage';
 import LoginPage from './pages/public/LoginPage';
 import RegisterPage from './pages/public/RegisterPage';
+import ForgotPasswordPage from './pages/public/ForgotPasswordPage';
 import DatabaseUsersPage from './pages/public/DatabaseUsersPage';
 import ContactPage from './pages/public/ContactPage';
 import CurrentBookingsPage from './pages/public/CurrentBookingsPage';
@@ -64,6 +65,7 @@ export default function App() {
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/users" element={<Navigate to="/admin/users" replace />} />
         </Route>
 

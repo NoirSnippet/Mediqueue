@@ -3,6 +3,7 @@ import api from '../../services/api';
 import { Settings, MapPin, Phone, Mail, Clock, CheckCircle2, ShieldCheck } from 'lucide-react';
 import Alert from '../../components/common/Alert';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import ChangePasswordCard from '../../components/common/ChangePasswordCard';
 
 export default function ClinicSettingsPage() {
   const [formData, setFormData] = useState({
@@ -173,6 +174,8 @@ export default function ClinicSettingsPage() {
           </div>
         </div>
       </form>
+
+      <ChangePasswordCard subtitle="Update your administrator account password." />
     </div>
   );
 }

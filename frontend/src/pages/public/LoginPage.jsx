@@ -140,6 +140,9 @@ export default function LoginPage() {
                 <label className="form-label" style={{ marginBottom: 0 }}>
                   Password <span className="required-star">*</span>
                 </label>
+                <Link to="/forgot-password" style={{ fontSize: '0.82rem', fontWeight: 600 }}>
+                  Forgot password?
+                </Link>
               </div>
               <div style={{ position: 'relative' }}>
                 <Lock

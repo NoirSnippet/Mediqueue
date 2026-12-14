@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { pool } = require('../config/db');
 const { JWT_SECRET } = require('../middleware/authMiddleware');
+const { normalizePhoneDigits } = require('../middleware/validationMiddleware');
 
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 
@@ -249,9 +250,160 @@ function logout(req, res) {
   });
 }
 
+// change password for currently authenticated user
+async function changePassword(req, res, next) {
+  try {
+    const userId = req.user.id;
+    const { currentPassword, newPassword } = req.body;
+
+    const [users] = await pool.query('SELECT id, password_hash, account_status FROM users WHERE id = ?', [userId]);
+    if (users.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'User account not found.',
+      });
+    }
+
+    const user = users[0];
+    if (user.account_status !== 'active') {
+      return res.status(403).json({
+        success: false,
+        message: 'Your account is not active. Contact clinic support.',
+      });
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.password_hash);
+    if (!isMatch) {
+      return res.status(401).json({
+        success: false,
+        message: 'Current password is incorrect.',
+      });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const newHash = await bcrypt.hash(newPassword, salt);
+
+    await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [newHash, userId]);
+
+    return res.json({
+      success: true,
+      message: 'Your password has been updated successfully.',
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// verify registered email + phone before issuing short-lived reset token
+async function verifyForgotPassword(req, res, next) {
+  try {
+    const { email, phone } = req.body;
+    const normalizedEmail = email.trim().toLowerCase();
+    const inputPhone = normalizePhoneDigits(phone);
+
+    const [users] = await pool.query(
+      'SELECT id, name, email, phone, password_hash, account_status FROM users WHERE email = ?',
+      [normalizedEmail]
+    );
+
+    if (users.length === 0) {
+      return res.status(401).json({
+        success: false,
+        message: 'Email address and registered phone number do not match any active account.',
+      });
+    }
+
+    const user = users[0];
+    if (user.account_status !== 'active') {
+      return res.status(403).json({
+        success: false,
+        message: `This account is currently ${user.account_status}. Please contact clinic support.`,
+      });
+    }
+
+    const storedPhone = normalizePhoneDigits(user.phone);
+    if (!storedPhone || inputPhone !== storedPhone) {
+      return res.status(401).json({
+        success: false,
+        message: 'Email address and registered phone number do not match any active account.',
+      });
+    }
+
+    // Bind reset token to a slice of current password_hash so it automatically becomes single-use
+    const resetSecret = `${JWT_SECRET}:${user.password_hash.slice(-12)}`;
+    const resetToken = jwt.sign(
+      { id: user.id, email: user.email, purpose: 'password_reset' },
+      resetSecret,
+      { expiresIn: '10m' }
+    );
+
+    return res.json({
+      success: true,
+      message: 'Account verified. Please enter your new password.',
+      resetToken,
+      accountName: user.name,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// complete password reset using verified resetToken
+async function resetPassword(req, res, next) {
+  try {
+    const { resetToken, newPassword } = req.body;
+    const decoded = jwt.decode(resetToken);
+
+    if (!decoded || !decoded.id || decoded.purpose !== 'password_reset') {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid or expired password reset session. Please verify your details again.',
+      });
+    }
+
+    const [users] = await pool.query('SELECT id, password_hash, account_status FROM users WHERE id = ?', [decoded.id]);
+    if (users.length === 0 || users[0].account_status !== 'active') {
+      return res.status(400).json({
+        success: false,
+        message: 'Account unavailable for password reset.',
+      });
+    }
+
+    const user = users[0];
+    const resetSecret = `${JWT_SECRET}:${user.password_hash.slice(-12)}`;
+
+    try {
+      const verified = jwt.verify(resetToken, resetSecret);
+      if (verified.purpose !== 'password_reset') {
+        throw new Error('Invalid token purpose');
+      }
+    } catch (tokenErr) {
+      return res.status(401).json({
+        success: false,
+        message: 'Your reset session has expired or was already used. Please start again.',
+      });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const newHash = await bcrypt.hash(newPassword, salt);
+
+    await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [newHash, user.id]);
+
+    return res.json({
+      success: true,
+      message: 'Your password has been reset successfully. Please sign in with your new password.',
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   registerPatient,
   login,
   getCurrentUser,
   logout,
+  changePassword,
+  verifyForgotPassword,
+  resetPassword,
 };
