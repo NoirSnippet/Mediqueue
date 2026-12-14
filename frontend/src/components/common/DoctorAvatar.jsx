@@ -50,7 +50,7 @@ export default function DoctorAvatar({ doctorId, specialization, name, size = 68
           overflow: 'hidden',
           backgroundColor: 'var(--primary-100)',
           border: '2px solid #ffffff',
-          boxShadow: '0 4px 14px rgba(37, 50, 55, 0.16)',
+          boxShadow: '0 4px 14px rgba(2, 132, 199, 0.16)',
         }}
       >
         {imgError || !avatarUrl ? (
@@ -58,7 +58,7 @@ export default function DoctorAvatar({ doctorId, specialization, name, size = 68
             style={{
               width: '100%',
               height: '100%',
-              background: 'linear-gradient(135deg, #253237, #5c7c8a)',
+              background: 'linear-gradient(135deg, var(--primary-600), var(--teal-600))',
               color: '#ffffff',
               display: 'flex',
               alignItems: 'center',
