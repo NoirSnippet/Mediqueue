@@ -123,27 +123,27 @@ export default function DoctorDirectoryPage() {
         </div>
 
         {/* Filter Controls Bar */}
-        <div className="card" style={{ marginBottom: '32px', padding: '18px 22px' }}>
-          <form onSubmit={handleFilterSubmit} style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'center' }}>
+        <div className="card" style={{ marginBottom: '2rem', padding: '1.125rem 1.375rem' }}>
+          <form onSubmit={handleFilterSubmit} className="table-filter-form">
             {/* Search Input */}
-            <div style={{ flex: '2', minWidth: '240px', position: 'relative' }}>
+            <div style={{ flex: '2', minWidth: 'min(100%, 15rem)', position: 'relative' }}>
               <Search
                 size={18}
                 color="var(--slate-400)"
-                style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)' }}
+                style={{ position: 'absolute', left: '0.875rem', top: '50%', transform: 'translateY(-50%)' }}
               />
               <input
                 type="text"
                 className="form-control"
                 placeholder="Search by doctor name or qualification..."
-                style={{ paddingLeft: '40px' }}
+                style={{ paddingLeft: '2.5rem' }}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
 
             {/* Specialization Filter */}
-            <div style={{ flex: '1', minWidth: '180px' }}>
+            <div style={{ flex: '1', minWidth: 'min(100%, 11.25rem)' }}>
               <select
                 className="form-control"
                 value={selectedSpec}
@@ -159,7 +159,7 @@ export default function DoctorDirectoryPage() {
             </div>
 
             {/* Status Filter */}
-            <div style={{ flex: '1', minWidth: '150px' }}>
+            <div style={{ flex: '1', minWidth: 'min(100%, 9.375rem)' }}>
               <select
                 className="form-control"
                 value={selectedStatus}

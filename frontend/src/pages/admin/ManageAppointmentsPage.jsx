@@ -114,21 +114,21 @@ export default function ManageAppointmentsPage() {
       {error && <Alert type="danger" message={error} onClose={() => setError('')} />}
 
       {/* Filter Matrix */}
-      <div className="card" style={{ marginBottom: '24px' }}>
+      <div className="card" style={{ marginBottom: '1.5rem' }}>
         <form onSubmit={handleSearchSubmit} className="table-filter-form">
-          <div style={{ flex: '2', minWidth: '220px', position: 'relative' }}>
-            <Search size={18} color="var(--slate-400)" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
+          <div style={{ flex: '2', minWidth: 'min(100%, 13.75rem)', position: 'relative' }}>
+            <Search size={18} color="var(--slate-400)" style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)' }} />
             <input
               type="text"
               className="form-control"
               placeholder="Search patient, doctor, or reference..."
-              style={{ paddingLeft: '38px' }}
+              style={{ paddingLeft: '2.375rem' }}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
 
-          <div style={{ flex: '1', minWidth: '180px' }}>
+          <div style={{ flex: '1', minWidth: 'min(100%, 11.25rem)' }}>
             <select
               className="form-control"
               value={selectedDoctor}
@@ -143,7 +143,7 @@ export default function ManageAppointmentsPage() {
             </select>
           </div>
 
-          <div style={{ flex: '1', minWidth: '150px' }}>
+          <div style={{ flex: '1', minWidth: 'min(100%, 9.375rem)' }}>
             <input
               type="date"
               className="form-control"
@@ -152,7 +152,7 @@ export default function ManageAppointmentsPage() {
             />
           </div>
 
-          <div style={{ flex: '1', minWidth: '150px' }}>
+          <div style={{ flex: '1', minWidth: 'min(100%, 9.375rem)' }}>
             <select
               className="form-control"
               value={selectedStatus}

@@ -112,13 +112,13 @@ export default function CurrentBookingsPage() {
         Have an appointment slip or confirmation code? Enter your reference code to view live room location and queue token status:
       </p>
 
-      <form onSubmit={handleRefLookup} style={{ marginBottom: '16px' }}>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <div style={{ position: 'relative', flex: 1, minWidth: '220px' }}>
+      <form onSubmit={handleRefLookup} style={{ marginBottom: '1rem' }}>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <div style={{ position: 'relative', flex: 1, minWidth: 'min(100%, 13.75rem)' }}>
             <Search
               size={17}
               color="var(--slate-400)"
-              style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }}
+              style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)' }}
             />
             <input
               type="text"
@@ -126,7 +126,7 @@ export default function CurrentBookingsPage() {
               placeholder="e.g. MQ-DEMO-001"
               value={refSearch}
               onChange={(e) => setRefSearch(e.target.value)}
-              style={{ paddingLeft: '38px', fontFamily: 'monospace', textTransform: 'uppercase', fontWeight: 600 }}
+              style={{ paddingLeft: '2.375rem', fontFamily: 'monospace', textTransform: 'uppercase', fontWeight: 600 }}
               required
             />
           </div>
@@ -196,13 +196,13 @@ export default function CurrentBookingsPage() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-              gap: '10px',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 8.125rem), 1fr))',
+              gap: '0.625rem',
               backgroundColor: 'white',
-              padding: '12px 14px',
+              padding: '0.75rem 0.875rem',
               borderRadius: 'var(--radius-md)',
               border: '1px solid var(--slate-200)',
-              marginBottom: '14px',
+              marginBottom: '0.875rem',
               fontSize: '0.85rem',
             }}
           >

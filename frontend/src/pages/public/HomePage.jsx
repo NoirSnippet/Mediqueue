@@ -71,10 +71,10 @@ export default function HomePage() {
               </p>
 
               {/* Simple Clean Buttons */}
-              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+              <div className="hero-cta-group" style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
                 <Link to="/doctors" className="btn btn-primary btn-lg">
                   <Calendar size={17} />
-                  Find Doctors & Book
+                  Find Doctors &amp; Book
                 </Link>
                 <Link to="/patient/queue" className="btn btn-secondary btn-lg">
                   <Clock size={17} />

@@ -94,23 +94,23 @@ export default function DoctorAppointmentsPage() {
       {error && <Alert type="danger" message={error} onClose={() => setError('')} />}
 
       {/* Filter and Search Bar */}
-      <div className="card" style={{ marginBottom: '24px', padding: '18px 22px' }}>
-        <form onSubmit={handleSearchSubmit} style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'center' }}>
+      <div className="card" style={{ marginBottom: '1.5rem', padding: '1.125rem 1.375rem' }}>
+        <form onSubmit={handleSearchSubmit} className="table-filter-form">
           {/* Search Term */}
-          <div style={{ flex: '2', minWidth: '220px', position: 'relative' }}>
-            <Search size={18} color="var(--slate-400)" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
+          <div style={{ flex: '2', minWidth: 'min(100%, 13.75rem)', position: 'relative' }}>
+            <Search size={18} color="var(--slate-400)" style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)' }} />
             <input
               type="text"
               className="form-control"
               placeholder="Search patient name, phone, ref..."
-              style={{ paddingLeft: '38px' }}
+              style={{ paddingLeft: '2.375rem' }}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
 
           {/* Date Filter */}
-          <div style={{ flex: '1', minWidth: '160px' }}>
+          <div style={{ flex: '1', minWidth: 'min(100%, 10rem)' }}>
             <input
               type="date"
               className="form-control"
@@ -120,7 +120,7 @@ export default function DoctorAppointmentsPage() {
           </div>
 
           {/* Status Filter */}
-          <div style={{ flex: '1', minWidth: '160px' }}>
+          <div style={{ flex: '1', minWidth: 'min(100%, 10rem)' }}>
             <select
               className="form-control"
               value={filterStatus}

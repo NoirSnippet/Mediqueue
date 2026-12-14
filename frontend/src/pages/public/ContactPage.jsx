@@ -142,9 +142,9 @@ export default function ContactPage() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-            gap: '18px',
-            marginBottom: '36px',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 15.625rem), 1fr))',
+            gap: '1.125rem',
+            marginBottom: '2.25rem',
           }}
         >
           <div className="card" style={{ padding: '22px', display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
