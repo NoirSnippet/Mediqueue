@@ -1,8 +1,8 @@
-/* MediQueue theme variables — Charcoal Slate (#253237) & Steel Mist (#9db4c0) */
+/* MediQueue theme variables — Charcoal Slate (#253237), Steel Mist (#9db4c0) & Clinical Ice (#c2dfe3) */
 
 :root {
-  --primary-50: #f1f5f7;
-  --primary-100: #e1eaef;
+  --primary-50: #edf6f7;
+  --primary-100: #c2dfe3;
   --primary-200: #9db4c0;
   --primary-300: #7f9aa8;
   --primary-400: #5c7c8a;
@@ -12,15 +12,17 @@
   --primary-800: #161f22;
   --primary-900: #0f1518;
 
+  --accent-ice: #c2dfe3;
+
   --teal-50: #f0fdfa;
   --teal-100: #ccfbf1;
   --teal-500: #14b8a6;
   --teal-600: #0d9488;
   --teal-700: #0f766e;
 
-  --slate-50: #f4f7f9;
-  --slate-100: #e8eef2;
-  --slate-200: #cad6dd;
+  --slate-50: #f5f9fa;
+  --slate-100: #e5eff2;
+  --slate-200: #d1e3e6;
   --slate-300: #9db4c0;
   --slate-400: #768d99;
   --slate-500: #536670;
@@ -44,9 +46,9 @@
   --danger-border: #fecaca;
   --danger-solid: #ef4444;
 
-  --info-bg: #eff6ff;
-  --info-text: #1e40af;
-  --info-border: #bfdbfe;
+  --info-bg: #edf6f7;
+  --info-text: #253237;
+  --info-border: #c2dfe3;
 
   --radius-sm: 0.375rem;
   --radius-md: 0.625rem;
@@ -228,8 +230,8 @@ button, input, select, textarea {
 }
 
 .nav-link.active {
-  color: var(--primary-700);
-  background-color: var(--primary-50);
+  color: var(--primary-600);
+  background-color: rgba(194, 223, 227, 0.55);
   font-weight: 600;
 }
 
@@ -1157,8 +1159,8 @@ button, input, select, textarea {
 }
 
 .sidebar-item.active a {
-  background-color: var(--primary-50);
-  color: var(--primary-700);
+  background-color: rgba(194, 223, 227, 0.6);
+  color: var(--primary-600);
   font-weight: 600;
 }
 
@@ -1391,11 +1393,11 @@ button, input, select, textarea {
 .footer-academic-badge {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--primary-700);
-  background-color: var(--primary-50);
+  color: var(--primary-600);
+  background-color: var(--accent-ice);
   padding: 0.1875rem 0.625rem;
   border-radius: var(--radius-full);
-  border: 1px solid var(--primary-100);
+  border: 1px solid var(--primary-200);
 }
 
 @media (max-width: 1024px) {
@@ -1573,9 +1575,9 @@ button, input, select, textarea {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  background-color: var(--primary-50);
-  color: var(--primary-700);
-  border: 1px solid var(--primary-100);
+  background-color: var(--accent-ice);
+  color: var(--primary-600);
+  border: 1px solid var(--primary-200);
   padding: 0.3125rem 0.875rem;
   border-radius: var(--radius-full);
   font-size: 0.825rem;
