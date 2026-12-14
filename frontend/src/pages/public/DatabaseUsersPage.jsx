@@ -7,7 +7,9 @@ export default function DatabaseUsersPage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const apiBase = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace(/\/+$/, '') : '';
+  const apiBase = import.meta.env.VITE_API_URL
+    ? import.meta.env.VITE_API_URL.trim().replace(/\/+$/, '').replace(/\/api$/, '')
+    : '';
   const [fetchMethod, setFetchMethod] = useState('/api/users');
   const [responseTimeMs, setResponseTimeMs] = useState(null);
 

@@ -1,17 +1,17 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import {
   Activity,
   Phone,
   Mail,
   MapPin,
   Clock,
-  ShieldCheck,
-  Database,
 } from 'lucide-react';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const { isAuthenticated, role } = useAuth();
 
   return (
     <footer className="footer">
@@ -60,16 +60,25 @@ export default function Footer() {
             <h4 className="footer-title">Portals</h4>
             <ul className="footer-links">
               <li>
-                <Link to="/login">Patient Sign In</Link>
+                <Link to={isAuthenticated && role === 'patient' ? '/patient/dashboard' : '/login'}>
+                  {isAuthenticated && role === 'patient' ? 'Patient Dashboard' : 'Patient Sign In'}
+                </Link>
               </li>
               <li>
                 <Link to="/register">Patient Registration</Link>
               </li>
               <li>
-                <Link to="/login">Doctor Cockpit</Link>
+                <Link to={isAuthenticated && role === 'doctor' ? '/doctor/queue' : '/login'}>
+                  Doctor Cockpit
+                </Link>
               </li>
               <li>
-                <Link to="/login">Admin Console</Link>
+                <Link to={isAuthenticated && role === 'admin' ? '/admin/dashboard' : '/login'}>
+                  Admin Console
+                </Link>
+              </li>
+              <li>
+                <Link to="/forgot-password">Forgot Password</Link>
               </li>
             </ul>
           </div>
@@ -84,11 +93,11 @@ export default function Footer() {
               </div>
               <div className="footer-contact-item">
                 <Phone size={15} className="footer-contact-icon" />
-                <span>+91 98765 43210</span>
+                <a href="tel:+919876543210">+91 98765 43210</a>
               </div>
               <div className="footer-contact-item">
                 <Mail size={15} className="footer-contact-icon" />
-                <span>info@mediqueue.com</span>
+                <a href="mailto:info@mediqueue.com">info@mediqueue.com</a>
               </div>
               <div className="footer-contact-item">
                 <MapPin size={15} className="footer-contact-icon" />

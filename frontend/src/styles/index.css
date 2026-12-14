@@ -1349,6 +1349,16 @@ button, input, select, textarea {
   color: var(--slate-600);
 }
 
+.footer-contact-item a {
+  color: var(--slate-600);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.footer-contact-item a:hover {
+  color: var(--primary-600);
+}
+
 .footer-contact-icon {
   color: var(--primary-600);
   flex-shrink: 0;
